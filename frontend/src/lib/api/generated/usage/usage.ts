@@ -7,10 +7,12 @@ import type {
   GetApiV1UsageComparisonParams,
   GetApiV1UsageHourlyParams,
   GetApiV1UsagePairwiseComparisonParams,
+  GetApiV1UsageSubscriptionsParams,
   GetApiV1UsageSummaryParams,
   GetApiV1UsageSummaryStreamParams,
   GetApiV1UsageTopSessionsParams,
   ServiceUsagePairwiseComparisonResponse,
+  SubusageSnapshot,
   UsageHourlyResponse,
   UsageSummaryResponse,
 } from "../models";
@@ -108,6 +110,35 @@ export const getApiV1UsagePairwiseComparison = async (
       method: "GET",
     },
   );
+};
+
+export const getGetApiV1UsageSubscriptionsUrl = (params?: GetApiV1UsageSubscriptionsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/usage/subscriptions?${stringifiedParams}`
+    : `/api/v1/usage/subscriptions`;
+};
+
+/**
+ * @summary Get subscription quota usage
+ */
+export const getApiV1UsageSubscriptions = async (
+  params?: GetApiV1UsageSubscriptionsParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<SubusageSnapshot> => {
+  return orvalFetch<SubusageSnapshot>(getGetApiV1UsageSubscriptionsUrl(params), {
+    ...options,
+    method: "GET",
+  });
 };
 
 export const getGetApiV1UsageSummaryUrl = (params?: GetApiV1UsageSummaryParams) => {

@@ -26,6 +26,7 @@
     type RangeSelection,
   } from "../shared/rangeSelection.js";
   import UsageSummaryCards from "./UsageSummaryCards.svelte";
+  import SubscriptionUsagePanel from "./SubscriptionUsagePanel.svelte";
   import UsagePairwiseComparisonPanel from "./UsagePairwiseComparisonPanel.svelte";
   import CostTimeSeriesChart from "./CostTimeSeriesChart.svelte";
   import AttributionPanel from "./AttributionPanel.svelte";
@@ -690,6 +691,8 @@
         </div>
       </Card>
     {/if}
+
+    <SubscriptionUsagePanel />
 
     <UsageSummaryCards />
 

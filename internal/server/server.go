@@ -279,6 +279,7 @@ type Server struct {
 	rawSyncJobHealth  RawSyncJobHealth
 
 	ensurePricing func(context.Context, *db.DB) error
+	subUsageCache *subscriptionUsageCache
 }
 
 type insightGenerationOptionsContextKey struct{}
@@ -355,6 +356,7 @@ func New(
 		insightLogStopWaitTimeout: defaultInsightLogStopWaitTimeout,
 		httpReadTimeout:           defaultHTTPReadTimeout,
 		ensurePricing:             pricingrefresh.EnsureCurrent,
+		subUsageCache:             &subscriptionUsageCache{},
 		spaFS:                     dist,
 		spaHandler:                http.FileServerFS(dist),
 	}

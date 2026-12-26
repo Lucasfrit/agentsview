@@ -451,6 +451,36 @@ Because the dashboard reads from the same `model_pricing` table that backs the
 CLI commands below, its numbers match exactly what
 `agentsview report usage daily` prints.
 
+### Subscription Quotas (5h & Weekly)
+
+The top of the **Usage** page shows a **Subscription Quotas** panel tracking
+per-account 5-hour and weekly rate-limit usage and exact reset times across
+locally configured profiles:
+
+- **Claude Code** — discovers every configured profile root from
+  `[agents.claude].dirs` (or `~/.claude`), identifies each account from
+  `.claude.json`, and reads live `five_hour` / `seven_day` usage drops written
+  by a `statusLine` hook (`<profile>/agentsview/usage-*.json`,
+  `<profile>/unsnooze/usage-*.json`, or `<profile>/usage-limits.json`).
+- **Codex** — discovers Codex homes from `[agents.codex].dirs` (or `~/.codex`),
+  identifies the account and plan from `auth.json` metadata, and reads the
+  latest `token_count.rate_limits` snapshot from local rollout files.
+- **Antigravity CLI (`agy`)** — when `agy` is installed, queries
+  `agy usage --json` (cached for 60 seconds; click **Refresh** to bypass) and
+  renders each model group's 5-hour and weekly quotas.
+
+Each account card is color-coded by AI provider (warm terracotta/orange for
+Claude Code, emerald green for Codex, Gemini blue-to-violet for Antigravity)
+with cohesive progress bars (shifting subtly to red only at 90%+) and live
+reset countdowns paired with local reset timestamps. Clicking **Fetch live**
+queries zero-token quota endpoints for Claude Code (`/api/oauth/usage`,
+throttled per profile with HTTP 429 backoff), Codex (`wham/usage`), and
+Antigravity (`agy usage --json`). The backing endpoint is:
+
+```http
+GET /api/v1/usage/subscriptions
+```
+
 ### Hourly usage API
 
 API version 75 adds a usage-cache-backed hourly endpoint across SQLite,

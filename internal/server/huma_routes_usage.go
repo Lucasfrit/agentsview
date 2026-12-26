@@ -43,6 +43,7 @@ func (s *Server) registerUsageRoutes() {
 	}
 	costPerSessionSchema.Ref = ""
 	s.getLong(group, "/top-sessions", "Get top usage sessions", s.humaUsageTopSessions)
+	s.get(group, "/subscriptions", "Get subscription quota usage", s.humaUsageSubscriptions)
 }
 
 type UsageFilterInput struct {

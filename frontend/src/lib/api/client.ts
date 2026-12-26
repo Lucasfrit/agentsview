@@ -26,11 +26,13 @@ import {
   getGeneratedBase,
   getServerUrl,
   isRemoteConnection,
+  orvalFetch,
   parseContractJson,
   stringField,
 } from "./runtime.js";
 import { reportTelemetry } from "../utils/telemetry.js";
 import type { BrowserHost } from "./browserHost.js";
+import type { SubscriptionUsageSnapshot } from "../utils/subscriptionUsage.js";
 
 export interface SyncHandle {
   abort: () => void;
@@ -569,6 +571,20 @@ export async function importClaudeAI(
       },
     ),
     cb,
+  );
+}
+
+export async function fetchSubscriptionUsage(options?: {
+  refresh?: boolean;
+  signal?: AbortSignal;
+}): Promise<SubscriptionUsageSnapshot> {
+  const query = options?.refresh ? "?refresh=true" : "";
+  return orvalFetch<SubscriptionUsageSnapshot>(
+    `/api/v1/usage/subscriptions${query}`,
+    {
+      method: "GET",
+      signal: options?.signal,
+    },
   );
 }
 

@@ -9526,6 +9526,78 @@ components:
       required:
         - session_ids
       type: object
+    SubusageAccount:
+      additionalProperties: false
+      properties:
+        account:
+          type: string
+        agent:
+          type: string
+        id:
+          type: string
+        plan:
+          type: string
+        profile:
+          type: string
+        program:
+          type: string
+        source:
+          type: string
+        status:
+          type: string
+        status_hint:
+          type: string
+        updated_at:
+          type: string
+        windows:
+          items:
+            $ref: "#/components/schemas/SubusageWindow"
+          type: array
+      required:
+        - id
+        - agent
+        - program
+        - account
+        - source
+        - status
+        - windows
+      type: object
+    SubusageSnapshot:
+      additionalProperties: false
+      properties:
+        accounts:
+          items:
+            $ref: "#/components/schemas/SubusageAccount"
+          type: array
+        collected_at:
+          type: string
+      required:
+        - collected_at
+        - accounts
+      type: object
+    SubusageWindow:
+      additionalProperties: false
+      properties:
+        expired:
+          type: boolean
+        group:
+          type: string
+        id:
+          type: string
+        label:
+          type: string
+        resets_at:
+          type: string
+        used_percent:
+          format: double
+          type: number
+        window_kind:
+          type: string
+      required:
+        - id
+        - label
+        - window_kind
+      type: object
     SyncAnomalyStats:
       additionalProperties: false
       properties:
@@ -29872,6 +29944,100 @@ paths:
                 $ref: "#/components/schemas/ApiErrorResponse"
           description: Gateway Timeout
       summary: Get usage pairwise comparison
+      tags:
+        - Usage
+  /api/v1/usage/subscriptions:
+    get:
+      operationId: get-api-v1-usage-subscriptions
+      parameters:
+        - description: Bypass the short cache and re-query local subscription quota sources
+          explode: false
+          in: query
+          name: refresh
+          schema:
+            description: Bypass the short cache and re-query local subscription quota sources
+            type: boolean
+        - description: Also perform zero-token live quota fetches from configured Claude and Codex accounts (subject to per-account cooldowns)
+          explode: false
+          in: query
+          name: live
+          schema:
+            description: Also perform zero-token live quota fetches from configured Claude and Codex accounts (subject to per-account cooldowns)
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubusageSnapshot"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Get subscription quota usage
       tags:
         - Usage
   /api/v1/usage/summary:
